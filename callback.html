@@ -1,0 +1,48 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex">
+<title>Anmeldung · EasyLearning uploader</title>
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#fff,#141414);--ink:light-dark(#1a1a1a,#ececec);--mute:light-dark(#5c5c5c,#a6a6a6);--box:light-dark(#f3f3f3,#222)}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.6 -apple-system,BlinkMacSystemFont,"Helvetica Neue",sans-serif}
+main{max-width:620px;margin:0 auto;padding:56px 20px}
+h1{font-size:32px;line-height:1.1;margin:0 0 12px}
+code{display:block;background:var(--box);padding:14px 16px;border-radius:10px;font:15px/1.5 ui-monospace,Menlo,monospace;overflow-wrap:anywhere;margin:16px 0}
+button{font:600 16px -apple-system,sans-serif;padding:12px 20px;border-radius:10px;border:0;background:#1d4ed8;color:#fff;cursor:pointer;min-height:44px}
+p.mute{color:var(--mute);font-size:15px}
+</style>
+</head>
+<body>
+<main>
+  <h1 id="titel">Anmeldung</h1>
+  <p id="text">Diese Seite empfängt die Antwort von TikTok nach der Anmeldung.</p>
+  <code id="code" hidden></code>
+  <button id="kopieren" hidden>Code kopieren</button>
+  <p class="mute" id="hinweis" hidden>Kopiere den Code und gib ihn in deinem Upload-Werkzeug ein. Er ist nur wenige Minuten gültig und funktioniert nur ein einziges Mal.</p>
+</main>
+<script>
+{
+  const q = new URLSearchParams(location.search);
+  const $ = id => document.getElementById(id);
+  const code = q.get("code"), fehler = q.get("error"), status = q.get("state") || "";
+  if (code) {
+    $("titel").textContent = "Fast geschafft!";
+    $("text").textContent = "TikTok hat die Anmeldung bestätigt. Das ist dein einmaliger Code:";
+    $("code").textContent = code + (status ? "\n\nstate: " + status : "");
+    $("code").hidden = $("kopieren").hidden = $("hinweis").hidden = false;
+    $("kopieren").addEventListener("click", async () => {
+      try { await navigator.clipboard.writeText(code); $("kopieren").textContent = "Kopiert ✓"; }
+      catch { $("kopieren").textContent = "Bitte von Hand markieren und kopieren"; }
+    });
+  } else if (fehler) {
+    $("titel").textContent = "Anmeldung abgebrochen";
+    $("text").textContent = "TikTok meldet: " + fehler + " " + (q.get("error_description") || "");
+  }
+}
+</script>
+</body>
+</html>
